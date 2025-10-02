@@ -1,15 +1,24 @@
+import { useState } from "react";
 import { Navbar } from "@/components/Navbar";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, Users, Shield, Activity, BarChart3, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background">
+      <a href="#main-content" className="skip-to-main">
+        Skip to main content
+      </a>
       <Navbar />
+      <Breadcrumbs />
+      
+      <main id="main-content">
       
       {/* Header Section */}
       <section id="overview" className="bg-gradient-to-br from-primary to-accent py-16">
@@ -274,8 +283,9 @@ const Dashboard = () => {
           </Card>
         </div>
       </section>
-
+      
       <Footer />
+      </main>
     </div>
   );
 };

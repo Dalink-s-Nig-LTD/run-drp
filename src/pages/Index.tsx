@@ -1,4 +1,5 @@
 import { Navbar } from "@/components/Navbar";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,12 +9,16 @@ import { Link } from "react-router-dom";
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <a href="#main-content" className="skip-to-main">
+        Skip to main content
+      </a>
       <Navbar />
       
+      <main id="main-content">
       {/* Hero Section */}
-      <section id="hero" className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-accent py-24">
+      <section id="hero" className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-accent py-24" role="banner">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
+          <div className="max-w-4xl mx-auto text-center space-y-8 animate-in fade-in duration-500">
             <h1 className="text-5xl md:text-6xl font-bold text-primary-foreground leading-tight">
               Digital Records Protocol
             </h1>
@@ -22,10 +27,10 @@ const Index = () => {
               role-based access, and comprehensive audit trails.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" variant="secondary" asChild>
+              <Button size="lg" variant="secondary" asChild className="shadow-lg hover:shadow-xl transition-all duration-200">
                 <Link to="/dashboard">Get Started</Link>
               </Button>
-              <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/20 hover:bg-white/20" asChild>
+              <Button size="lg" variant="outline" className="bg-white/10 text-white border-white/20 hover:bg-white/20 shadow-lg transition-all duration-200" asChild>
                 <Link to="#how-it-works">Learn More</Link>
               </Button>
             </div>
@@ -36,7 +41,7 @@ const Index = () => {
       {/* How It Works Section */}
       <section id="how-it-works" className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
+          <div className="text-center mb-16 animate-in fade-in duration-500">
             <h2 className="text-4xl font-bold text-foreground mb-4">How It Works</h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               A streamlined process designed for institutional efficiency
@@ -44,10 +49,10 @@ const Index = () => {
           </div>
           
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <Card className="border-2">
+            <Card className="border-2 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
               <CardHeader>
-                <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4">
-                  <FileText className="h-6 w-6 text-primary-foreground" />
+                <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4 shadow-md">
+                  <FileText className="h-6 w-6 text-primary-foreground" aria-hidden="true" />
                 </div>
                 <CardTitle>Upload Records</CardTitle>
                 <CardDescription>
@@ -56,10 +61,10 @@ const Index = () => {
               </CardHeader>
             </Card>
 
-            <Card className="border-2">
+            <Card className="border-2 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
               <CardHeader>
-                <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4">
-                  <Lock className="h-6 w-6 text-primary-foreground" />
+                <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4 shadow-md">
+                  <Lock className="h-6 w-6 text-primary-foreground" aria-hidden="true" />
                 </div>
                 <CardTitle>Control Access</CardTitle>
                 <CardDescription>
@@ -68,10 +73,10 @@ const Index = () => {
               </CardHeader>
             </Card>
 
-            <Card className="border-2">
+            <Card className="border-2 hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
               <CardHeader>
-                <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4">
-                  <Activity className="h-6 w-6 text-primary-foreground" />
+                <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-4 shadow-md">
+                  <Activity className="h-6 w-6 text-primary-foreground" aria-hidden="true" />
                 </div>
                 <CardTitle>Track Activity</CardTitle>
                 <CardDescription>
@@ -174,6 +179,7 @@ const Index = () => {
       </section>
 
       <Footer />
+      </main>
     </div>
   );
 };
