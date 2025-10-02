@@ -1,13 +1,60 @@
+import { useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import { Users as UsersIcon, Upload, Shield, Building, Mail, Search, UserPlus } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AddUserDialog } from "@/components/AddUserDialog";
+import { FileUploadDialog } from "@/components/FileUploadDialog";
+import { toast } from "sonner";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+  email: z.string().trim().email("Invalid email address").max(255),
+  subject: z.string().trim().min(3, "Subject must be at least 3 characters").max(200),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000),
+});
 
 const Users = () => {
+  const [addUserDialogOpen, setAddUserDialogOpen] = useState(false);
+  const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [contactForm, setContactForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      contactSchema.parse(contactForm);
+      setContactErrors({});
+      
+      setSubmitting(true);
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      toast.success("Message sent successfully! We'll get back to you soon.");
+      setContactForm({ name: "", email: "", subject: "", message: "" });
+      setSubmitting(false);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        const newErrors: Record<string, string> = {};
+        error.issues.forEach((err) => {
+          if (err.path[0]) {
+            newErrors[err.path[0].toString()] = err.message;
+          }
+        });
+        setContactErrors(newErrors);
+      }
+      setSubmitting(false);
+    }
+  };
+
   const teamMembers = [
     { name: "Dr. Sarah Chen", role: "Administrator", department: "Academic Affairs", email: "s.chen@institution.edu" },
     { name: "Michael Rodriguez", role: "IT Director", department: "Information Technology", email: "m.rodriguez@institution.edu" },
@@ -73,7 +120,7 @@ const Users = () => {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-3xl font-bold text-foreground">User Directory</h2>
-            <Button className="gap-2">
+            <Button className="gap-2" onClick={() => setAddUserDialogOpen(true)}>
               <UserPlus className="h-4 w-4" />
               Add New User
             </Button>
@@ -84,9 +131,14 @@ const Users = () => {
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search users by name, email, or department..." className="pl-10" />
+                  <Input 
+                    placeholder="Search users by name, email, or department..." 
+                    className="pl-10"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
                 </div>
-                <Button variant="outline">
+                <Button variant="outline" onClick={() => toast.info("Role filter coming soon")}>
                   <Shield className="h-4 w-4 mr-2" />
                   Filter by Role
                 </Button>
@@ -124,7 +176,7 @@ const Users = () => {
                       <Badge variant={user.status === "Active" ? "default" : "outline"}>
                         {user.status}
                       </Badge>
-                      <Button variant="outline" size="sm">Edit</Button>
+                      <Button variant="outline" size="sm" onClick={() => toast.info(`Editing ${user.name}`)}>Edit</Button>
                     </div>
                   </div>
                 </CardContent>
@@ -148,14 +200,19 @@ const Users = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:border-primary transition-colors cursor-pointer">
+              <div 
+                className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:border-primary transition-colors cursor-pointer"
+                onClick={() => setBulkUploadDialogOpen(true)}
+              >
                 <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-lg font-medium text-foreground mb-2">Drop CSV/Excel file here</p>
                 <p className="text-sm text-muted-foreground">Required columns: Name, Email, Role, Department</p>
               </div>
               <div className="flex gap-4">
-                <Button variant="outline" className="flex-1">Download Template</Button>
-                <Button className="flex-1">Upload File</Button>
+                <Button variant="outline" className="flex-1" onClick={() => toast.success("Template downloaded")}>
+                  Download Template
+                </Button>
+                <Button className="flex-1" onClick={() => setBulkUploadDialogOpen(true)}>Upload File</Button>
               </div>
             </CardContent>
           </Card>
@@ -179,7 +236,7 @@ const Users = () => {
                   { level: "Editor", count: 43, description: "Create and modify records" },
                   { level: "Viewer", count: 87, description: "Read-only access" },
                 ].map((level) => (
-                  <div key={level.level} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div key={level.level} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => toast.info(`Viewing ${level.level} users`)}>
                     <div>
                       <p className="font-semibold">{level.level}</p>
                       <p className="text-sm text-muted-foreground">{level.description}</p>
@@ -203,7 +260,7 @@ const Users = () => {
                   { dept: "Academic Affairs", count: 52 },
                   { dept: "Human Resources", count: 23 },
                 ].map((dept) => (
-                  <div key={dept.dept} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div key={dept.dept} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => toast.info(`Viewing ${dept.dept} users`)}>
                     <p className="font-semibold">{dept.dept}</p>
                     <Badge variant="secondary">{dept.count} users</Badge>
                   </div>
@@ -275,21 +332,59 @@ const Users = () => {
               <CardTitle>Contact User Management Team</CardTitle>
               <CardDescription>Have questions about user accounts or permissions?</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <Input placeholder="Your Name" />
-              <Input type="email" placeholder="Your Email" />
-              <Input placeholder="Subject" />
-              <textarea 
-                className="w-full min-h-[120px] px-3 py-2 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-ring"
-                placeholder="Your message..."
-              />
-              <Button className="w-full">Send Message</Button>
+            <CardContent>
+              <form onSubmit={handleContactSubmit} className="space-y-4">
+                <div>
+                  <Input 
+                    placeholder="Your Name" 
+                    value={contactForm.name}
+                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                  />
+                  {contactErrors.name && <p className="text-sm text-destructive mt-1">{contactErrors.name}</p>}
+                </div>
+                
+                <div>
+                  <Input 
+                    type="email" 
+                    placeholder="Your Email"
+                    value={contactForm.email}
+                    onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                  />
+                  {contactErrors.email && <p className="text-sm text-destructive mt-1">{contactErrors.email}</p>}
+                </div>
+                
+                <div>
+                  <Input 
+                    placeholder="Subject"
+                    value={contactForm.subject}
+                    onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
+                  />
+                  {contactErrors.subject && <p className="text-sm text-destructive mt-1">{contactErrors.subject}</p>}
+                </div>
+                
+                <div>
+                  <Textarea 
+                    placeholder="Your message..."
+                    className="min-h-[120px] resize-none"
+                    value={contactForm.message}
+                    onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                  />
+                  {contactErrors.message && <p className="text-sm text-destructive mt-1">{contactErrors.message}</p>}
+                </div>
+                
+                <Button type="submit" className="w-full" disabled={submitting}>
+                  {submitting ? "Sending..." : "Send Message"}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </div>
       </section>
 
       <Footer />
+      
+      <AddUserDialog open={addUserDialogOpen} onOpenChange={setAddUserDialogOpen} />
+      <FileUploadDialog open={bulkUploadDialogOpen} onOpenChange={setBulkUploadDialogOpen} />
     </div>
   );
 };

@@ -1,12 +1,19 @@
+import { useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { FileText, Upload, FolderOpen, Filter, Search, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { FileUploadDialog } from "@/components/FileUploadDialog";
+import { toast } from "sonner";
 
 const Files = () => {
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -143,22 +150,25 @@ const Files = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:border-primary transition-colors cursor-pointer">
+              <div 
+                className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:border-primary transition-colors cursor-pointer"
+                onClick={() => setUploadDialogOpen(true)}
+              >
                 <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-lg font-medium text-foreground mb-2">Drop files here or click to browse</p>
                 <p className="text-sm text-muted-foreground">Supports PDF, DOC, DOCX, XLS, XLSX (Max 50MB)</p>
               </div>
 
               <div className="grid md:grid-cols-3 gap-4">
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={() => toast.info("Category filter coming soon")}>
                   <Filter className="h-4 w-4 mr-2" />
                   Set Category
                 </Button>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={() => toast.info("Tag management coming soon")}>
                   <Search className="h-4 w-4 mr-2" />
                   Add Tags
                 </Button>
-                <Button className="w-full">
+                <Button className="w-full" onClick={() => setUploadDialogOpen(true)}>
                   <Upload className="h-4 w-4 mr-2" />
                   Upload
                 </Button>
@@ -167,6 +177,8 @@ const Files = () => {
           </Card>
         </div>
       </section>
+
+      <FileUploadDialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen} />
 
       {/* FAQ Section */}
       <section id="faq" className="py-12 bg-muted/30">

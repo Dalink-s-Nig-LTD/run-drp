@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Lock, Users, Building } from "lucide-react";
+import { toast } from "sonner";
 
 const FileCategories = () => {
   const categories = [
@@ -161,7 +162,7 @@ const FileCategories = () => {
                   </div>
 
                   <div className="mt-6">
-                    <Button variant="outline">
+                    <Button variant="outline" onClick={() => toast.info(`Viewing files in ${category.name}`)}>
                       View Category Files
                     </Button>
                   </div>

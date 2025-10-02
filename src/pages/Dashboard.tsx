@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { FileText, Users, Shield, Activity, BarChart3, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 
 const Dashboard = () => {
   return (
@@ -160,21 +161,21 @@ const Dashboard = () => {
                   <p className="font-medium">View Only</p>
                   <p className="text-sm text-muted-foreground">87 users</p>
                 </div>
-                <Button variant="outline" size="sm">Manage</Button>
+                <Button variant="outline" size="sm" onClick={() => toast.info("Managing View Only users")}>Manage</Button>
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div>
                   <p className="font-medium">Editor</p>
                   <p className="text-sm text-muted-foreground">43 users</p>
                 </div>
-                <Button variant="outline" size="sm">Manage</Button>
+                <Button variant="outline" size="sm" onClick={() => toast.info("Managing Editor users")}>Manage</Button>
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg">
                 <div>
                   <p className="font-medium">Administrator</p>
                   <p className="text-sm text-muted-foreground">8 users</p>
                 </div>
-                <Button variant="outline" size="sm">Manage</Button>
+                <Button variant="outline" size="sm" onClick={() => toast.info("Managing Administrator users")}>Manage</Button>
               </div>
             </CardContent>
           </Card>

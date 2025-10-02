@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,8 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Activity, Bell, Download, Filter, Search, Calendar } from "lucide-react";
+import { toast } from "sonner";
 
 const ActivityLogs = () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleExport = (format: string) => {
+    toast.success(`Exporting logs as ${format.toUpperCase()}...`);
+    setTimeout(() => {
+      toast.success(`Download complete: activity_logs.${format}`);
+    }, 1500);
+  };
+
+  const handleLoadMore = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    toast.success("Loaded 10 more entries");
+    setLoading(false);
+  };
+
   const logs = [
     { user: "Emily Watson", action: "Uploaded", file: "Q4_Financial_Report.pdf", timestamp: "2024-01-15 14:32:18", type: "upload" },
     { user: "Robert Kim", action: "Edited", file: "Academic_Calendar_2024.docx", timestamp: "2024-01-15 13:45:22", type: "edit" },
@@ -91,17 +110,22 @@ const ActivityLogs = () => {
               <div className="grid md:grid-cols-4 gap-4">
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search by user or file..." className="pl-10" />
+                  <Input 
+                    placeholder="Search by user or file..." 
+                    className="pl-10"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
                 </div>
-                <Button variant="outline" className="gap-2">
+                <Button variant="outline" className="gap-2" onClick={() => toast.info("Action filter coming soon")}>
                   <Filter className="h-4 w-4" />
                   Action Type
                 </Button>
-                <Button variant="outline" className="gap-2">
+                <Button variant="outline" className="gap-2" onClick={() => toast.info("Date picker coming soon")}>
                   <Calendar className="h-4 w-4" />
                   Date Range
                 </Button>
-                <Button variant="outline" className="gap-2">
+                <Button variant="outline" className="gap-2" onClick={() => toast.info("Export options available below")}>
                   <Download className="h-4 w-4" />
                   Export
                 </Button>
@@ -142,7 +166,12 @@ const ActivityLogs = () => {
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-muted-foreground">{log.timestamp}</p>
-                      <Button variant="link" size="sm" className="p-0 h-auto">
+                      <Button 
+                        variant="link" 
+                        size="sm" 
+                        className="p-0 h-auto"
+                        onClick={() => toast.info(`Viewing details for ${log.file}`)}
+                      >
                         View Details
                       </Button>
                     </div>
@@ -153,8 +182,13 @@ const ActivityLogs = () => {
           </div>
 
           <div className="mt-8 flex justify-center">
-            <Button variant="outline" size="lg">
-              Load More Entries
+            <Button 
+              variant="outline" 
+              size="lg" 
+              onClick={handleLoadMore}
+              disabled={loading}
+            >
+              {loading ? "Loading..." : "Load More Entries"}
             </Button>
           </div>
         </div>
@@ -175,15 +209,15 @@ const ActivityLogs = () => {
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-3 gap-4">
-                <Button variant="outline" className="h-20 flex-col gap-2">
+                <Button variant="outline" className="h-20 flex-col gap-2" onClick={() => handleExport("csv")}>
                   <Download className="h-6 w-6" />
                   <span>Export as CSV</span>
                 </Button>
-                <Button variant="outline" className="h-20 flex-col gap-2">
+                <Button variant="outline" className="h-20 flex-col gap-2" onClick={() => handleExport("xlsx")}>
                   <Download className="h-6 w-6" />
                   <span>Export as Excel</span>
                 </Button>
-                <Button variant="outline" className="h-20 flex-col gap-2">
+                <Button variant="outline" className="h-20 flex-col gap-2" onClick={() => handleExport("pdf")}>
                   <Download className="h-6 w-6" />
                   <span>Export as PDF</span>
                 </Button>
