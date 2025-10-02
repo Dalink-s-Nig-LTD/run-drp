@@ -10,7 +10,9 @@ import FileCategories from "./pages/FileCategories";
 import Users from "./pages/Users";
 import ActivityLogs from "./pages/ActivityLogs";
 import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import SignIn from "./pages/SignIn";
+import SignOut from "./pages/SignOut";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,7 +31,9 @@ const App = () => (
           <Route path="/users" element={<Users />} />
           <Route path="/users/activity-logs" element={<ActivityLogs />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/auth/sign-in" element={<SignIn />} />
+          <Route path="/auth/sign-out" element={<SignOut />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
